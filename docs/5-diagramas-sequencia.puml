@@ -1,0 +1,78 @@
+@startuml Sequência - Registrar Público da Sessão
+
+title Sequência: Registrar Público da Sessão
+
+actor Funcionário
+participant "View\n(menu.py)" as View
+participant "SessaoController" as Controller
+participant "SessaoService" as Service
+participant "SessaoRepository" as SessaoRepo
+participant "RegistroPublicoRepository" as RegRepo
+database "SQLite" as DB
+
+Funcionário -> View : seleciona opção "Registrar Público"
+View -> Controller : registrar_publico(sessao_id, data, publico)
+Controller -> Service : registrar_publico(sessao_id, data, publico)
+
+Service -> SessaoRepo : find_by_id(sessao_id)
+SessaoRepo -> DB : SELECT * FROM sessoes WHERE id = ?
+DB --> SessaoRepo : linha da sessão
+SessaoRepo --> Service : objeto Sessao
+
+Service -> Service : valida público <= capacidade do cinema
+
+Service -> RegRepo : save(registro_publico)
+RegRepo -> DB : INSERT INTO registros_publico (sessao_id, data, publico)
+DB --> RegRepo : id gerado
+RegRepo --> Service : objeto RegistroPublico
+
+Service --> Controller : RegistroPublico salvo
+Controller --> View : sucesso
+View --> Funcionário : "Público registrado com sucesso!"
+
+@enduml
+
+@startuml Sequência - Cadastrar Sessão
+
+title Sequência: Cadastrar Sessão
+
+actor Funcionário
+participant "View\n(menu.py)" as View
+participant "SessaoController" as Controller
+participant "SessaoService" as Service
+participant "CinemaRepository" as CinemaRepo
+participant "FilmeRepository" as FilmeRepo
+participant "SessaoRepository" as SessaoRepo
+database "SQLite" as DB
+
+Funcionário -> View : seleciona opção "Cadastrar Sessão"
+View -> Controller : cadastrar_sessao(cinema_id, filme_id, data_hora, sala)
+Controller -> Service : cadastrar_sessao(cinema_id, filme_id, data_hora, sala)
+
+Service -> CinemaRepo : find_by_id(cinema_id)
+CinemaRepo -> DB : SELECT * FROM cinemas WHERE id = ?
+DB --> CinemaRepo : linha do cinema
+CinemaRepo --> Service : objeto Cinema
+
+Service -> FilmeRepo : find_by_id(filme_id)
+FilmeRepo -> DB : SELECT * FROM filmes WHERE id = ?
+DB --> FilmeRepo : linha do filme
+FilmeRepo --> Service : objeto Filme
+
+Service -> SessaoRepo : find_conflito(cinema_id, sala, data_hora, duracao)
+SessaoRepo -> DB : SELECT * FROM sessoes WHERE cinema_id=? AND sala=? AND data_hora conflita
+DB --> SessaoRepo : resultado da consulta
+SessaoRepo --> Service : lista de conflitos
+
+Service -> Service : valida ausência de conflito de horário
+
+Service -> SessaoRepo : save(sessao)
+SessaoRepo -> DB : INSERT INTO sessoes (cinema_id, filme_id, data_hora, sala)
+DB --> SessaoRepo : id gerado
+SessaoRepo --> Service : objeto Sessao
+
+Service --> Controller : Sessao salva
+Controller --> View : sucesso
+View --> Funcionário : "Sessão cadastrada com sucesso!"
+
+@enduml

@@ -1,0 +1,52 @@
+@startuml Diagrama de Classes - Rede de Cinemas
+
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+skinparam shadowing false
+
+class Cinema {
+  - id: int
+  - nome: String
+  - endereco: String
+  - cidade: String
+  - estado: String
+  - capacidadeTotal: int
+  + listarSessoes(): List<Sessao>
+}
+
+class Filme {
+  - id: int
+  - titulo: String
+  - duracaoMinutos: int
+  - genero: String
+  - diretor: String
+  - elenco: String
+  + getFichaTecnica(): String
+}
+
+class Sessao {
+  - id: int
+  - dataHoraInicio: DateTime
+  - sala: String
+  - capacidadeSala: int
+  - publicoRegistrado: int
+  + calcularHorarioTermino(): DateTime
+  + registrarPublico(quantidade: int): boolean
+}
+
+' Relacionamentos
+' Um Cinema possui várias sessões, e uma sessão pertence a um cinema (RN01)
+Cinema "1" *-- "0..*" Sessao : aloca >
+
+' Um Filme pode estar em várias sessões, e uma sessão tem um único filme (RN01)
+Filme "1" -- "0..*" Sessao : é exibido em >
+
+note right of Sessao
+  **RN02 & RN05:**
+  Término = Inicio + Filme.duracao + 15min
+  
+  **RN03:**
+  publicoRegistrado <= capacidadeSala
+end note
+
+@enduml

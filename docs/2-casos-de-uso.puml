@@ -1,0 +1,44 @@
+@startuml Diagrama de Casos de Uso - Rede de Cinemas
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Funcionário / Administrador" as Admin
+actor "Espectador" as Esp
+
+rectangle "Sistema de Gestão de Rede de Cinemas" {
+
+    package "Gestão de Cadastros" {
+        usecase "UC01 - Manter Cinemas" as UC01
+        usecase "UC02 - Manter Filmes" as UC02
+        usecase "UC03 - Agendar Sessões" as UC03
+    }
+
+    package "Operacional e Movimentação" {
+        usecase "UC04 - Registrar Público da Sessão" as UC04
+        note right of UC04 : Valida RN03 (Capacidade da Sala)
+    }
+
+    package "Relatórios e Consultas" {
+        usecase "UC05 - Gerar Relatórios de Público" as UC05
+        usecase "UC06 - Consultar Filmes em Cartaz" as UC06
+        usecase "UC07 - Consultar Ficha Técnica do Filme" as UC07
+    }
+
+}
+
+' Relacionamentos do Administrador
+Admin --> UC01
+Admin --> UC02
+Admin --> UC03
+Admin --> UC04
+Admin --> UC05
+Admin --> UC06
+Admin --> UC07
+
+' Relacionamentos do Espectador
+Esp --> UC06
+Esp --> UC07
+
+@enduml

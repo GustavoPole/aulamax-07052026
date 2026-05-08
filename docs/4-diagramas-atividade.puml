@@ -1,0 +1,66 @@
+@startuml Atividades Rede de Cinemas
+
+partition "Atividade: Cadastrar Sessão" {
+    start
+    :Funcionário informa cinema, filme, sala e data/hora de início;
+
+    if (Cinema e Filme existem?) then (não)
+      :Exibir erro: Cadastro inexistente;
+      stop
+    endif
+
+    :Sistema recupera a duração do filme;
+    :Calcular horário de término (Início + Duração);
+    note right: Baseado na RN05
+
+    if (Sala ocupada entre [Início] e [Término + 15min]?) then (sim)
+      :Exibir erro: Conflito de horário ou intervalo insuficiente;
+      note right: Validação das RN02 e RN04
+      stop
+    endif
+
+    :Registrar sessão no banco de dados;
+    :Exibir confirmação de cadastro;
+    stop
+}
+
+partition "Atividade: Registrar Público da Sessão" {
+    start
+    :Funcionário seleciona a sessão realizada;
+
+    if (Sessão encontrada?) then (não)
+      :Exibir mensagem de erro;
+      stop
+    endif
+
+    :Funcionário informa o número de espectadores;
+
+    if (Público informado > Capacidade da Sala?) then (sim)
+      :Exibir erro: Lotação máxima da sala excedida;
+      note right: Validação da RN03
+      stop
+    endif
+
+    :Atualizar 'publicoRegistrado' na tabela de Sessão;
+    :Exibir confirmação do registro;
+    stop
+}
+
+partition "Atividade: Consultar Público por Cinema" {
+    start
+    :Funcionário seleciona o cinema desejado;
+
+    if (Cinema existe?) then (não)
+      :Exibir mensagem de erro;
+      stop
+    endif
+
+    :Sistema recupera todas as sessões vinculadas ao Cinema;
+    :Somar 'publicoRegistrado' de todas as sessões encontradas;
+    note right: Conforme RF07 e RF05
+
+    :Exibir total de público consolidado do cinema;
+    stop
+}
+
+@enduml
